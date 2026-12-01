@@ -4,7 +4,8 @@ import { supabase, admin } from '@/lib/supabaseClients';
 import { requireAdmin } from '@/lib/adminAuth';
 
 import { revalidateProductById } from '@/lib/revalidate';
-// Map snake_case DB row → camelCase for the frontend
+// Map snake_case DB row → camelCase for the frontend.
+// These responses are public, so the reviewer's email is deliberately left out.
 function mapReview(row) {
   return {
     id:          row.id,
@@ -13,7 +14,6 @@ function mapReview(row) {
     title:       row.title,
     comment:     row.comment,
     authorName:  row.author_name,
-    authorEmail: row.author_email,
     isVerified:  row.is_verified,
     isApproved:  row.is_approved,
     createdAt:   row.created_at,
@@ -50,7 +50,7 @@ export async function GET(request) {
 
     const { data, error } = await supabase
       .from('reviews')
-      .select('*')
+      .select('id, product_id, rating, title, comment, author_name, is_verified, is_approved, created_at, updated_at')
       .eq('product_id', resolvedProductId)
       .eq('is_approved', true)
       .order('created_at', { ascending: false });
