@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Plus, Edit, Trash2, Loader2, Package, Star, X, Image as ImageIcon, Search } from 'lucide-react';
-import FormattedDescription from '@/components/FormattedDescription';
+import DescriptionEditor from '@/components/DescriptionEditor';
 import { descriptionToPlainText } from '@/lib/descriptionFormat';
 
 export default function AdminProductsPage() {
@@ -26,13 +26,6 @@ export default function AdminProductsPage() {
   const [uploading, setUploading] = useState({ image: false, pdf: false, gallery: false });
   const [pdfProgress, setPdfProgress] = useState(0);
 
-  // Adds a ready-made block (heading / bullets / numbers) at the end of the description, on its own lines
-  const addDescriptionLine = (block) => {
-    setFormData((prev) => {
-      const current = (prev.description || '').replace(/\s+$/, '');
-      return { ...prev, description: current ? `${current}\n\n${block}` : block };
-    });
-  };
 
   // Filter states
   const [filterCollection, setFilterCollection] = useState('all');
@@ -593,27 +586,12 @@ export default function AdminProductsPage() {
 
               <div>
                 <Label htmlFor="description">Description</Label>
-                <div className="flex flex-wrap gap-2 mt-1 mb-2">
-                  <Button type="button" variant="outline" size="sm" onClick={() => addDescriptionLine('## Section heading')}>Heading</Button>
-                  <Button type="button" variant="outline" size="sm" onClick={() => addDescriptionLine('- First point\n- Second point\n- Third point')}>Bullet list</Button>
-                  <Button type="button" variant="outline" size="sm" onClick={() => addDescriptionLine('1. First step\n2. Second step')}>Numbered list</Button>
+                <div className="mt-1">
+                  <DescriptionEditor
+                    value={formData.description}
+                    onChange={(v) => setFormData((prev) => ({ ...prev, description: v }))}
+                  />
                 </div>
-                <Textarea
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder={'Write a short intro paragraph.\n\n## What\'s included\n- 20 printable certificates\n- High-resolution PDF\n\n## How to use\n1. Download the PDF\n2. Print on standard paper'}
-                  rows={10}
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Leave a blank line between paragraphs. Start a line with <code>## </code> for a heading, <code>- </code> for bullets, <code>1. </code> for numbers, and wrap words in <code>**double stars**</code> for bold.
-                </p>
-                {formData.description?.trim() && (
-                  <div className="mt-3 rounded-lg border bg-gray-50 p-4">
-                    <p className="text-xs font-bold text-muted-foreground mb-2">Preview (how customers will see it)</p>
-                    <FormattedDescription text={formData.description} />
-                  </div>
-                )}
               </div>
 
               {/* SEO Meta Fields */}
