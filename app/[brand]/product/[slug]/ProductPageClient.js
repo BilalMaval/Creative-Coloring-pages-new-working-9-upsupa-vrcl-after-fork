@@ -10,6 +10,7 @@ import DownloadButton from '@/components/DownloadButton';
 import ReviewSection from '@/components/ReviewSection';
 import PhotoGallery from '@/components/PhotoGallery';
 import BookParameters from '@/components/BookParameters';
+import FormattedDescription from '@/components/FormattedDescription';
 
 export default function ProductPageClient({ product, relatedProducts, bundles = [], gradient }) {
   // Reviews submitted via the prompt are added here and passed directly to ReviewSection
@@ -121,9 +122,7 @@ export default function ProductPageClient({ product, relatedProducts, bundles = 
               </div>
 
               {product.description && (
-                <p className="text-gray-700 text-lg leading-relaxed mb-6">
-                  {product.description}
-                </p>
+                <FormattedDescription text={product.description} className="mb-6" />
               )}
 
               <div className="flex items-center gap-2 text-sm text-gray-600 mb-6">

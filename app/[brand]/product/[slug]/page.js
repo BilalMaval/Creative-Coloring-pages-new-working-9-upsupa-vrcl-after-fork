@@ -4,6 +4,7 @@ import { getBundlesForProduct } from '@/lib/bundles';
 import ProductPageClient from './ProductPageClient';
 import { generateMetadata as genMeta, generateProductSchema, generateBreadcrumbSchema } from '@/lib/seo';
 import { getBrandByKey, getSiteUrl } from '@/config/brands';
+import { descriptionToPlainText } from '@/lib/descriptionFormat';
 
 import { productStaticParams } from '@/lib/staticParams';
 // Cache for 2 minutes - ISR for fast page loads
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }) {
 
     const metaTitle = product.customFields?.metaTitle || `${product.title} - ${priceText} Download`;
     const metaDesc = product.customFields?.metaDescription
-      || product.description
+      || descriptionToPlainText(product.description)
       || `Download ${product.title} - a beautiful ${categoryPath.toLowerCase()} printable. High-quality PDF ready to print and color. ${brand.tagline}`;
 
     return genMeta({
