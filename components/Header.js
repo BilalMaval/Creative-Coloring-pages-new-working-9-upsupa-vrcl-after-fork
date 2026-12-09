@@ -14,8 +14,9 @@ export default function Header() {
   const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
-    // Check if admin is logged in
+    // Check if admin is logged in. Anonymous visitors (almost everyone) have no hint cookie, so they skip this request.
     const checkAdmin = async () => {
+      if (!document.cookie.split('; ').includes('session_hint=1')) return;
       try {
         const res = await fetch('/api/auth/me');
         const data = await res.json();

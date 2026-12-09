@@ -63,11 +63,12 @@ export async function GET(request) {
       ? Math.round((totalRating / reviews.length) * 10) / 10
       : 0;
 
+    // Cached briefly by the CDN so repeat page views don't each run this function (a fresh `_` param bypasses it)
     return NextResponse.json({
       success: true,
       data: reviews,
       stats: { count: reviews.length, averageRating },
-    });
+    }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
   } catch (error) {
     console.error('Error fetching reviews:', error);
     return NextResponse.json({ success: false, error: 'Failed to fetch reviews' }, { status: 500 });

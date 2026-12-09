@@ -113,10 +113,11 @@ export default function ReviewSection({ productId, productSlug, pendingReviews =
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({ rating: 5, title: '', comment: '', authorName: '', authorEmail: '' });
 
-  const fetchReviews = useCallback(async () => {
+  // Normal loads use the cached response; right after the visitor posts a review, `fresh` skips the cache
+  const fetchReviews = useCallback(async (fresh = false) => {
     try {
       const param = productId ? `productId=${productId}` : `slug=${productSlug}`;
-      const res = await fetch(`/api/reviews?${param}&_=${Date.now()}`);
+      const res = await fetch(`/api/reviews?${param}${fresh ? `&_=${Date.now()}` : ''}`);
       const data = await res.json();
       if (data.success) {
         setReviews(data.data);
@@ -161,7 +162,7 @@ export default function ReviewSection({ productId, productSlug, pendingReviews =
       if (data.success) {
         setFormData({ rating: 5, title: '', comment: '', authorName: '', authorEmail: '' });
         setShowForm(false);
-        await fetchReviews();
+        await fetchReviews(true);
       } else {
         alert(data.error || 'Failed to submit review');
       }

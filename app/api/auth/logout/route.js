@@ -7,6 +7,7 @@ export async function POST() {
   });
   
   response.cookies.delete('auth_token');
+  response.cookies.delete('session_hint');
   
   return response;
 }

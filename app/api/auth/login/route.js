@@ -51,7 +51,14 @@ export async function POST(request) {
       sameSite: 'lax',
       maxAge: 60 * 60 * 24 * 7 // 7 days
     });
-    
+    // Readable hint (no secret) so the site header only asks /api/auth/me when someone may be logged in
+    response.cookies.set('session_hint', '1', {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 7
+    });
+
     return response;
   } catch (error) {
     console.error('Login error:', error);
