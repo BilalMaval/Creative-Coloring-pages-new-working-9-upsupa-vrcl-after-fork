@@ -6,6 +6,7 @@ import { BrandProvider } from '@/components/BrandProvider';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import NavigationProgress from '@/components/NavigationProgress';
+import OfferPopup from '@/components/OfferPopup';
 
 // Middleware rewrites each domain to /<brandKey>/..., so every brand gets its own cached pages.
 // Unknown brand keys 404 in the layout below (dynamicParams must stay on for nested routes).
@@ -89,6 +90,7 @@ gtag('config', '${brand.analytics.gaId}');`}
           {children}
         </main>
         <Footer />
+        <OfferPopup />
       </BrandProvider>
     </div>
   );
