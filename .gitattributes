@@ -1,0 +1,3 @@
+# Keep line breaks inside the description SQL exactly as written (CRLF would change the text it matches)
+supabase/convert-product-descriptions.sql text eol=lf
+supabase/undo-convert-product-descriptions.sql text eol=lf
