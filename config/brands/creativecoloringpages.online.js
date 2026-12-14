@@ -38,8 +38,8 @@ const brand = {
   
   // Social Media Links
   socialLinks: {
-    facebook: 'https://facebook.com/creativecoloringpages',
-    instagram: 'https://instagram.com/creativecoloringpages',
+    facebook: 'https://www.facebook.com/creativecoloringpages',
+    instagram: 'https://www.instagram.com/crea.tivecoloringpages/',
     tiktok: 'https://tiktok.com/@creativecoloringpages',
     pinterest: 'https://pinterest.com/creativecoloringpages',
     twitter: '',

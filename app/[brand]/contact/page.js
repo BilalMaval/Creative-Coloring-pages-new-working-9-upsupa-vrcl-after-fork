@@ -1,6 +1,7 @@
 import { generateMetadata as genMeta } from '@/lib/seo';
 import { getBrandByKey } from '@/config/brands';
 import ContactForm from './ContactForm';
+import SocialLinks from '@/components/SocialLinks';
 
 export async function generateMetadata({ params }) {
   const { brand: brandKey } = await params;
@@ -53,6 +54,12 @@ export default async function ContactPage({ params }) {
                 </p>
               )}
             </div>
+            {(brand.socialLinks?.facebook || brand.socialLinks?.instagram) && (
+              <div className="bg-white rounded-2xl p-5 shadow-lg text-center">
+                <p className="font-bold text-gray-700 mb-3">Follow us and share your colored creations</p>
+                <SocialLinks links={brand.socialLinks} />
+              </div>
+            )}
             <p className="text-xs text-gray-500 text-center">
               This website is owned and operated by Color Craft Studio LLC, a Montana limited liability company.
             </p>

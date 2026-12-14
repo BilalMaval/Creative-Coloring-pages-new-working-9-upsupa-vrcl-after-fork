@@ -2,6 +2,7 @@ import { getPageBySlug } from '@/lib/db';
 import { generateMetadata as genMeta, generateOrganizationSchema } from '@/lib/seo';
 import { getBrandByKey } from '@/config/brands';
 import { getVisibleTeam, GRADIENTS } from '@/lib/team';
+import SocialLinks from '@/components/SocialLinks';
 
 export async function generateMetadata({ params }) {
   const { brand: brandKey } = await params;
@@ -244,6 +245,8 @@ export default async function AboutPage({ params }) {
                   >
                     Contact Us →
                   </a>
+                  <p className="mt-8 mb-3 font-bold">Follow us and share your colored creations</p>
+                  <SocialLinks links={brand.socialLinks} tone="light" />
                 </div>
 
                 {/* Thank You Section */}
