@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Bold, Heading2, List, ListOrdered, Eye, Pencil, Wand2, Lightbulb } from 'lucide-react';
+import { Bold, Heading2, List, ListOrdered, Eye, EyeOff, Wand2, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import FormattedDescription from '@/components/FormattedDescription';
@@ -27,7 +27,7 @@ const TEMPLATE = `Write one or two sentences that tell customers what they are g
 // lib/descriptionFormat.js.
 export default function DescriptionEditor({ value, onChange, id = 'description' }) {
   const ref = useRef(null);
-  const [mode, setMode] = useState('write'); // write | preview
+  const [preview, setPreview] = useState(true);
   const [showTips, setShowTips] = useState(false);
   const text = value || '';
 
@@ -129,41 +129,30 @@ export default function DescriptionEditor({ value, onChange, id = 'description' 
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <div className="inline-flex rounded-md border overflow-hidden">
-          <button type="button" onClick={() => setMode('write')} className={`px-3 py-1.5 text-sm flex items-center gap-1.5 ${mode === 'write' ? 'bg-primary text-primary-foreground' : 'bg-white hover:bg-gray-50'}`}>
-            <Pencil className="h-3.5 w-3.5" /> Write
-          </button>
-          <button type="button" onClick={() => setMode('preview')} className={`px-3 py-1.5 text-sm flex items-center gap-1.5 border-l ${mode === 'preview' ? 'bg-primary text-primary-foreground' : 'bg-white hover:bg-gray-50'}`}>
-            <Eye className="h-3.5 w-3.5" /> Preview
-          </button>
-        </div>
-
-        {mode === 'write' && (
-          <>
-            <span className="mx-1 h-5 w-px bg-gray-200" />
-            <Button type="button" variant="outline" size="sm" title="Bold: select text, then click (Ctrl+B)" onClick={toggleBold}>
-              <Bold className="h-4 w-4" />
-            </Button>
-            <Button type="button" variant="outline" size="sm" title="Make the selected line a section heading" onClick={() => toggleLinePrefix('h')}>
-              <Heading2 className="h-4 w-4 mr-1" /> Heading
-            </Button>
-            <Button type="button" variant="outline" size="sm" title="Turn the selected lines into bullet points" onClick={() => toggleLinePrefix('ul')}>
-              <List className="h-4 w-4 mr-1" /> Bullets
-            </Button>
-            <Button type="button" variant="outline" size="sm" title="Turn the selected lines into a numbered list" onClick={() => toggleLinePrefix('ol')}>
-              <ListOrdered className="h-4 w-4 mr-1" /> Numbers
-            </Button>
-          </>
-        )}
+        <Button type="button" variant="outline" size="sm" title="Heading: turn the selected line into a section heading" onClick={() => toggleLinePrefix('h')}>
+          <Heading2 className="h-4 w-4 mr-1" /> Heading
+        </Button>
+        <Button type="button" variant="outline" size="sm" title="Bullets: turn the selected lines into bullet points" onClick={() => toggleLinePrefix('ul')}>
+          <List className="h-4 w-4 mr-1" /> Bullets
+        </Button>
+        <Button type="button" variant="outline" size="sm" title="Bold: select text, then click (Ctrl+B)" onClick={toggleBold}>
+          <Bold className="h-4 w-4 mr-1" /> Bold
+        </Button>
+        <Button type="button" variant="outline" size="sm" title="Turn the selected lines into a numbered list" onClick={() => toggleLinePrefix('ol')}>
+          <ListOrdered className="h-4 w-4 mr-1" /> Numbers
+        </Button>
 
         <div className="ml-auto flex gap-2">
-          {!hasText && mode === 'write' && (
+          {!hasText && (
             <Button type="button" variant="outline" size="sm" onClick={() => onChange(TEMPLATE)}>
               <Wand2 className="h-4 w-4 mr-1" /> Start from a template
             </Button>
           )}
           <Button type="button" variant="ghost" size="sm" onClick={() => setShowTips((v) => !v)}>
             <Lightbulb className="h-4 w-4 mr-1" /> Tips
+          </Button>
+          <Button type="button" variant="ghost" size="sm" aria-pressed={preview} onClick={() => setPreview((v) => !v)}>
+            {preview ? <><EyeOff className="h-4 w-4 mr-1" /> Hide preview</> : <><Eye className="h-4 w-4 mr-1" /> Show preview</>}
           </Button>
         </div>
       </div>
@@ -177,7 +166,7 @@ export default function DescriptionEditor({ value, onChange, id = 'description' 
         </div>
       )}
 
-      {mode === 'write' ? (
+      <div className={preview ? 'grid gap-3 lg:grid-cols-2' : ''}>
         <Textarea
           id={id}
           ref={ref}
@@ -185,13 +174,19 @@ export default function DescriptionEditor({ value, onChange, id = 'description' 
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKeyDown}
           placeholder="Tell customers what this product is, what's included and how to use it. Click “Start from a template” for an example."
-          rows={12}
+          rows={14}
         />
-      ) : (
-        <div className="min-h-[200px] rounded-lg border bg-gray-50 p-4">
-          {hasText ? <FormattedDescription text={text} /> : <p className="text-sm text-muted-foreground">Nothing to preview yet. Switch to “Write” and add a description.</p>}
-        </div>
-      )}
+        {preview && (
+          <div className="rounded-lg border border-dashed bg-white p-4 max-h-[28rem] overflow-y-auto" data-testid="description-preview">
+            <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-2">What customers see</p>
+            {hasText ? <FormattedDescription text={text} foldable={false} /> : <p className="text-sm text-muted-foreground">Nothing to show yet.</p>}
+          </div>
+        )}
+      </div>
+      <p className="text-xs text-muted-foreground mt-2">
+        Marks: <code>## Heading</code> · <code>- bullet</code> · <code>**bold**</code>. Leave a blank line between paragraphs.{' '}
+        Writing with Claude? See <code>docs/product-description-format.md</code> in the project.
+      </p>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import ThumbImage from '@/components/ThumbImage';
 import { Download, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { plainDescription } from '@/lib/descriptionFormat';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 
 export default function PrintableCard({ printable }) {
@@ -46,7 +47,7 @@ export default function PrintableCard({ printable }) {
         </Link>
         {printable.description && (
           <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-            {printable.description}
+            {plainDescription(printable.description, 160)}
           </p>
         )}
       </CardContent>
