@@ -12,7 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Plus, Edit, Trash2, Loader2, Package, Star, X, Image as ImageIcon, Search } from 'lucide-react';
+import { Plus, Edit, Trash2, Loader2, Package, Star, X, Image as ImageIcon, Search, Play, ChevronLeft, ChevronRight } from 'lucide-react';
+import { isVideoUrl, videoPosterUrl, MAX_VIDEO_BYTES } from '@/lib/media';
 import DescriptionEditor from '@/components/DescriptionEditor';
 import { descriptionToPlainText } from '@/lib/descriptionFormat';
 
@@ -25,6 +26,7 @@ export default function AdminProductsPage() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [uploading, setUploading] = useState({ image: false, pdf: false, gallery: false });
   const [pdfProgress, setPdfProgress] = useState(0);
+  const [galleryStatus, setGalleryStatus] = useState(''); // e.g. "Uploading video 2 of 3 - 45%"
 
 
   // Filter states
@@ -221,48 +223,93 @@ export default function AdminProductsPage() {
     }
   };
 
-  const handleGalleryUpload = async (e) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  // A cover picture for a video, taken in the browser from the first moments of the clip (JPEG, max 800px wide).
+  // Returns null if the browser cannot decode the file; the product page then falls back to the video's own first frame.
+  const captureVideoPoster = (file) =>
+    new Promise((resolve) => {
+      const url = URL.createObjectURL(file);
+      const video = document.createElement('video');
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      const done = (blob) => { URL.revokeObjectURL(url); resolve(blob); };
+      const timer = setTimeout(() => done(null), 15000);
+      video.onerror = () => { clearTimeout(timer); done(null); };
+      video.onloadeddata = () => {
+        video.currentTime = Math.min(1, (video.duration || 1) * 0.1);
+      };
+      video.onseeked = () => {
+        try {
+          const w = Math.min(800, video.videoWidth || 800);
+          const h = Math.round(w * ((video.videoHeight || 600) / (video.videoWidth || 800)));
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+          canvas.toBlob((b) => { clearTimeout(timer); done(b); }, 'image/jpeg', 0.82);
+        } catch { clearTimeout(timer); done(null); }
+      };
+      video.src = url;
+    });
 
-    setUploading({ ...uploading, gallery: true });
-    
+  const uploadGalleryVideo = async (file, label) => {
+    if (file.size > MAX_VIDEO_BYTES) throw new Error(`${file.name}: video is too large (max 100MB)`);
+    const res = await fetch('/api/upload/presign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fileName: file.name, size: file.size, kind: 'video' })
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'Video upload failed');
+    const poster = await captureVideoPoster(file);
+    if (poster) {
+      try { await putWithProgress(data.posterUploadUrl, poster, data.posterContentType, () => {}); } catch { /* cover is optional */ }
+    }
+    await putWithProgress(data.uploadUrl, file, data.contentType, (pct) => setGalleryStatus(`${label} - ${pct}%`));
+    return data.url;
+  };
+
+  // Images and videos go into the same gallery list, in the order they are chosen
+  const handleGalleryUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    setUploading((prev) => ({ ...prev, gallery: true }));
     const uploadedUrls = [];
-    
+    const problems = [];
+
     try {
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        const uploadFormData = new FormData();
-        uploadFormData.append('file', file);
-        uploadFormData.append('type', 'image');
-
-        const res = await fetch('/api/upload', {
-          method: 'POST',
-          body: uploadFormData
-        });
-
-        const data = await res.json();
-        if (data.success) {
-          uploadedUrls.push(data.url);
-        } else {
-          console.error(`Failed to upload ${file.name}:`, data.error);
+        const isVideo = /\.(mp4|webm)$/i.test(file.name) || /^video\/(mp4|webm)$/.test(file.type);
+        setGalleryStatus(`Uploading ${isVideo ? 'video' : 'image'} ${i + 1} of ${files.length}`);
+        try {
+          if (isVideo) {
+            uploadedUrls.push(await uploadGalleryVideo(file, `Uploading video ${i + 1} of ${files.length}`));
+          } else if (file.type.startsWith('video/') || /\.(mov|avi|mkv|wmv)$/i.test(file.name)) {
+            problems.push(`${file.name}: only MP4 or WebM videos are supported`);
+          } else {
+            const uploadFormData = new FormData();
+            uploadFormData.append('file', file);
+            uploadFormData.append('type', 'image');
+            const res = await fetch('/api/upload', { method: 'POST', body: uploadFormData });
+            const data = await res.json();
+            if (data.success) uploadedUrls.push(data.url);
+            else problems.push(`${file.name}: ${data.error || 'upload failed'}`);
+          }
+        } catch (err) {
+          problems.push(err.message === 'NETWORK_OR_CORS' ? `${file.name}: upload was blocked (check your connection)` : `${file.name}: ${err.message || 'upload failed'}`);
         }
       }
-      
+
       if (uploadedUrls.length > 0) {
-        setFormData(prev => ({
-          ...prev,
-          gallery: [...prev.gallery, ...uploadedUrls]
-        }));
+        setFormData(prev => ({ ...prev, gallery: [...prev.gallery, ...uploadedUrls] }));
       }
-      
-      if (uploadedUrls.length < files.length) {
-        alert(`Uploaded ${uploadedUrls.length} of ${files.length} images`);
+      if (problems.length > 0) {
+        alert(`Uploaded ${uploadedUrls.length} of ${files.length}.\n\n${problems.join('\n')}`);
       }
-    } catch (error) {
-      alert('Upload failed');
     } finally {
-      setUploading({ ...uploading, gallery: false });
+      setUploading((prev) => ({ ...prev, gallery: false }));
+      setGalleryStatus('');
       e.target.value = '';
     }
   };
@@ -272,6 +319,16 @@ export default function AdminProductsPage() {
       ...prev,
       gallery: prev.gallery.filter((_, i) => i !== index)
     }));
+  };
+
+  const moveGalleryItem = (index, delta) => {
+    setFormData(prev => {
+      const to = index + delta;
+      if (to < 0 || to >= prev.gallery.length) return prev;
+      const next = [...prev.gallery];
+      [next[index], next[to]] = [next[to], next[index]];
+      return { ...prev, gallery: next };
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -786,34 +843,55 @@ export default function AdminProductsPage() {
 
               {/* Photo Gallery - Available for all products */}
               <div className="border-2 border-blue-200 rounded-lg p-4 bg-blue-50">
-                <Label className="text-blue-800 font-bold mb-3 block">📷 Preview Gallery (Multiple Images)</Label>
+                <Label className="text-blue-800 font-bold mb-1 block">🖼️ Product Gallery (images and videos)</Label>
+                <p className="text-xs text-muted-foreground mb-3">
+                  Customers see these in a slider on the product page, after the Preview Image. Add pictures (JPG, PNG, WebP, up to 5MB each) and/or short videos (MP4 or WebM, up to 100MB). You can pick several files at once.
+                </p>
                 <Input
                   type="file"
-                  accept="image/*"
+                  accept="image/*,video/mp4,video/webm,.mp4,.webm"
                   multiple
                   onChange={handleGalleryUpload}
                   disabled={uploading.gallery}
                 />
-                {uploading.gallery && <p className="text-sm text-muted-foreground mt-2">Uploading images...</p>}
+                {uploading.gallery && <p className="text-sm text-blue-700 mt-2">⏳ {galleryStatus || 'Uploading...'}</p>}
 
                 {formData.gallery.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-3">
-                    {formData.gallery.map((img, index) => (
-                      <div key={index} className="relative">
-                        <img src={img} alt={`Gallery ${index + 1}`} className="h-16 w-16 object-cover rounded" />
-                        <button
-                          type="button"
-                          onClick={() => removeGalleryImage(index)}
-                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </div>
+                  <ul className="flex flex-wrap gap-3 mt-3" aria-label="Gallery items in display order">
+                    {formData.gallery.map((item, index) => (
+                      <li key={item + index} className="relative w-24">
+                        <div className="relative h-24 w-24 rounded overflow-hidden bg-gray-800 border">
+                          {isVideoUrl(item) ? (
+                            <>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={videoPosterUrl(item)} alt="" className="h-full w-full object-cover" onError={(ev) => { ev.currentTarget.style.display = 'none'; }} />
+                              <span className="absolute inset-0 flex items-center justify-center"><span className="bg-black/60 rounded-full p-1.5"><Play className="h-4 w-4 text-white fill-white" /></span></span>
+                              <span className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[10px] text-center">VIDEO</span>
+                            </>
+                          ) : (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={item} alt={`Gallery ${index + 1}`} className="h-full w-full object-cover" />
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => removeGalleryImage(index)}
+                            className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                            aria-label={`Remove gallery item ${index + 1}`}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                        <div className="flex items-center justify-between mt-1">
+                          <button type="button" onClick={() => moveGalleryItem(index, -1)} disabled={index === 0} className="p-1 rounded border bg-white disabled:opacity-30" aria-label="Move earlier"><ChevronLeft className="h-3.5 w-3.5" /></button>
+                          <span className="text-xs text-muted-foreground">{index + 1}</span>
+                          <button type="button" onClick={() => moveGalleryItem(index, 1)} disabled={index === formData.gallery.length - 1} className="p-1 rounded border bg-white disabled:opacity-30" aria-label="Move later"><ChevronRight className="h-3.5 w-3.5" /></button>
+                        </div>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 )}
                 <p className="text-xs text-muted-foreground mt-2">
-                  These appear in the image slider on the product page alongside the main image. Hold Ctrl/Cmd to select multiple files.
+                  Use the arrows to change the order. Videos never start by themselves; customers press play. Tip: short MP4 clips (under 30MB) load fastest.
                 </p>
               </div>
 
