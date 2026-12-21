@@ -41,7 +41,7 @@ const brand = {
     facebook: 'https://www.facebook.com/creativecoloringpages',
     instagram: 'https://www.instagram.com/crea.tivecoloringpages/',
     tiktok: 'https://tiktok.com/@creativecoloringpages',
-    pinterest: 'https://pinterest.com/creativecoloringpages',
+    pinterest: 'https://www.pinterest.com/creativecoloring_pages/',
     twitter: '',
     youtube: ''
   },
