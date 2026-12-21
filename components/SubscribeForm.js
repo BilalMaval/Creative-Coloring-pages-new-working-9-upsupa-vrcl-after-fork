@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { pixelTrack } from '@/lib/metaPixel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Mail, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
@@ -32,6 +33,7 @@ export default function SubscribeForm() {
       const data = await res.json();
       
       if (data.success) {
+        pixelTrack('Lead', { content_name: 'newsletter_form' });
         setStatus({ type: 'success', message: data.message });
         setName('');
         setEmail('');

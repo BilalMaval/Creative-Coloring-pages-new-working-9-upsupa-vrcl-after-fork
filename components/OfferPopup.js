@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { pixelTrack } from '@/lib/metaPixel';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Gift, X, Mail, CheckCircle } from 'lucide-react';
@@ -111,6 +112,7 @@ export default function OfferPopup() {
       });
       const data = await res.json();
       if (data.success) {
+        pixelTrack('Lead', { content_name: 'offer_popup' });
         setSent(true);
         setMessage({ type: 'ok', text: data.message });
         write(DONE_KEY, '1');

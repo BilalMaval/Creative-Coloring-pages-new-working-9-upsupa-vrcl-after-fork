@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { pixelTrack } from '@/lib/metaPixel';
 import { X, Mail, User, Sparkles, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,6 +31,7 @@ export default function SubscribeModal({ isOpen, onClose }) {
       const data = await res.json();
 
       if (data.success) {
+        pixelTrack('Lead', { content_name: 'newsletter_modal' });
         setMessage({ type: 'success', text: data.message });
         setName('');
         setEmail('');

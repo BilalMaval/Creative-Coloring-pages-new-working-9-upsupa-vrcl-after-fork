@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { pixelTrack } from '@/lib/metaPixel';
 import { useSearchParams } from 'next/navigation';
 import SearchBar from '@/components/SearchBar';
 import CategoryCard from '@/components/CategoryCard';
@@ -35,6 +36,11 @@ export default function SearchPageClient() {
 
     fetchCategories();
   }, []);
+
+  // Meta Pixel: one Search event per search term
+  useEffect(() => {
+    if (query) pixelTrack('Search', { search_string: query, content_type: 'product' });
+  }, [query]);
 
   useEffect(() => {
     const fetchPrintables = async () => {

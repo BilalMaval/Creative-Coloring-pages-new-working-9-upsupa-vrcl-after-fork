@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { pixelTrack } from '@/lib/metaPixel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,6 +34,7 @@ export default function ContactForm({ brandEmail }) {
       const data = await res.json();
 
       if (data.success) {
+        pixelTrack('Contact');
         setSuccess(true);
         setFormData({ name: '', email: '', message: '' });
       } else {
