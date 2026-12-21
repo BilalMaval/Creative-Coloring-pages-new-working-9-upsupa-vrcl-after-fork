@@ -88,10 +88,13 @@ gtag('config', '${brand.analytics.gaId}');`}
         <>
           <MetaPixel pixelId={brand.analytics.metaPixelId} requireConsent={!!brand.analytics.metaPixelRequireConsent} />
           {!brand.analytics.metaPixelRequireConsent && (
-            <noscript>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img height="1" width="1" style={{ display: 'none' }} alt="" src={`https://www.facebook.com/tr?id=${brand.analytics.metaPixelId}&ev=PageView&noscript=1`} />
-            </noscript>
+            /* Raw HTML on purpose: an <img> written as JSX makes React add a <link rel="preload" as="image"> for it, and the browser
+               then requests the "noscript" pixel for every visitor (a second PageView) even with JavaScript on. */
+            <noscript
+              dangerouslySetInnerHTML={{
+                __html: `<img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=${String(brand.analytics.metaPixelId).replace(/\D/g, '')}&ev=PageView&noscript=1"/>`,
+              }}
+            />
           )}
         </>
       )}
