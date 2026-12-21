@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ShoppingCart, Check, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { pixelTrack, contentParams } from '@/lib/metaPixel';
 
 // Add a bundle to the cart (one copy; a bundle is a digital download so a second copy is pointless).
 export default function BundleButton({ bundle, gradient }) {
@@ -14,6 +15,7 @@ export default function BundleButton({ bundle, gradient }) {
     let cart = [];
     try { cart = JSON.parse(localStorage.getItem('cart') || '[]'); } catch {}
     if (!cart.some((i) => i.id === bundle.id)) {
+      pixelTrack('AddToCart', contentParams(bundle));
       cart.push({
         id: bundle.id,
         type: 'bundle',

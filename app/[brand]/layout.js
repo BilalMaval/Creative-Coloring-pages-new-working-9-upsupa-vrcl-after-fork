@@ -7,6 +7,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import NavigationProgress from '@/components/NavigationProgress';
 import OfferPopup from '@/components/OfferPopup';
+import MetaPixel from '@/components/MetaPixel';
 
 // Middleware rewrites each domain to /<brandKey>/..., so every brand gets its own cached pages.
 // Unknown brand keys 404 in the layout below (dynamicParams must stay on for nested routes).
@@ -80,6 +81,18 @@ function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', '${brand.analytics.gaId}');`}
           </Script>
+        </>
+      )}
+
+      {brand.analytics?.metaPixelId && (
+        <>
+          <MetaPixel pixelId={brand.analytics.metaPixelId} requireConsent={!!brand.analytics.metaPixelRequireConsent} />
+          {!brand.analytics.metaPixelRequireConsent && (
+            <noscript>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img height="1" width="1" style={{ display: 'none' }} alt="" src={`https://www.facebook.com/tr?id=${brand.analytics.metaPixelId}&ev=PageView&noscript=1`} />
+            </noscript>
+          )}
         </>
       )}
 

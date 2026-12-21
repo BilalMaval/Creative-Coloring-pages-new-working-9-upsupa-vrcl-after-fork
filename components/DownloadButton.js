@@ -5,6 +5,7 @@ import { Download, Loader2, ShoppingCart, Check, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import ReviewPrompt from '@/components/ReviewPrompt';
+import { pixelTrack, pixelTrackCustom, contentParams } from '@/lib/metaPixel';
 
 export default function DownloadButton({ product, gradient, onReviewSubmitted }) {
   const [loading, setLoading] = useState(false);
@@ -36,6 +37,7 @@ export default function DownloadButton({ product, gradient, onReviewSubmitted })
 
     localStorage.setItem('cart', JSON.stringify(cart));
     window.dispatchEvent(new Event('cartUpdated'));
+    pixelTrack('AddToCart', contentParams(product));
     return true;
   };
 
@@ -74,6 +76,7 @@ export default function DownloadButton({ product, gradient, onReviewSubmitted })
       link.click();
       document.body.removeChild(link);
 
+      pixelTrackCustom('FreeDownload', { ...contentParams({ ...product, price: 0, salePrice: 0 }), value: 0 });
       setDownloadStarted(true);
       setTimeout(() => {
         setDownloadStarted(false);

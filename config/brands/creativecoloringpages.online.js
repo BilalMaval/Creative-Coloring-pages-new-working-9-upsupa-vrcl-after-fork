@@ -50,8 +50,12 @@ const brand = {
   analytics: {
     gtmId: 'GTM-KGTWF7HK',
     gaId: '',
+    // Meta (Facebook) Pixel, installed directly in the site code (not through GTM). Leave '' for no pixel.
+    metaPixelId: '1809314533515254',
+    // true = the pixel stays off until a cookie banner says yes (see docs/meta-pixel.md)
+    metaPixelRequireConsent: false,
   },
-  
+
   // Environment variable keys (actual values loaded at runtime)
   // These define WHICH env vars to read for this brand
   envKeys: {

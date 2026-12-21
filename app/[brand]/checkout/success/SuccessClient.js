@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CheckCircle, Loader2, AlertTriangle, XCircle } from 'lucide-react';
 import OrderDownloads from '@/components/OrderDownloads';
+import { pixelPurchaseOnce, PIXEL_CURRENCY } from '@/lib/metaPixel';
 
 const POLL_MS = 2000;
 const MAX_TRIES = 40; // about 80 seconds
@@ -30,6 +31,16 @@ export default function SuccessClient() {
         if (res.status === 404) { setState({ status: 'invalid' }); return; }
         if (data.status === 'paid') {
           setState({ status: 'paid', ...data });
+          // Meta Pixel Purchase: only here, after the server confirmed payment, with the real amount; once per order
+          const lines = Array.isArray(data.items) ? data.items.filter((i) => i.id) : [];
+          pixelPurchaseOnce(data.orderNumber || order, {
+            value: Math.round((Number(data.total) || 0) * 100) / 100,
+            currency: PIXEL_CURRENCY,
+            content_type: 'product',
+            content_ids: lines.map((i) => String(i.id)),
+            contents: lines.map((i) => ({ id: String(i.id), quantity: i.quantity || 1 })),
+            num_items: lines.reduce((s, i) => s + (i.quantity || 1), 0),
+          });
           // The payment is confirmed: now it is safe to empty the cart
           try { localStorage.removeItem('cart'); localStorage.removeItem('appliedCoupon'); } catch {}
           window.dispatchEvent(new Event('cartUpdated'));

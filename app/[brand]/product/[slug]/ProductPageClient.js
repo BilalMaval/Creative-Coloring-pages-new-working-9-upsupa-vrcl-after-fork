@@ -11,6 +11,7 @@ import ReviewSection from '@/components/ReviewSection';
 import PhotoGallery from '@/components/PhotoGallery';
 import BookParameters from '@/components/BookParameters';
 import FormattedDescription from '@/components/FormattedDescription';
+import { pixelTrack, contentParams } from '@/lib/metaPixel';
 
 export default function ProductPageClient({ product, relatedProducts, bundles = [], gradient }) {
   // Reviews submitted via the prompt are added here and passed directly to ReviewSection
@@ -34,6 +35,13 @@ export default function ProductPageClient({ product, relatedProducts, bundles = 
     }, 3000);
     return () => clearTimeout(timer);
   }, [product?.id]);
+
+  // Meta Pixel: one ViewContent per product page view (free products have value 0)
+  useEffect(() => {
+    if (!product?.id) return;
+    pixelTrack('ViewContent', contentParams(product.isFree ? { ...product, price: 0, salePrice: 0 } : product));
+  }, [product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const formattedDate = new Date(product.createdAt).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',

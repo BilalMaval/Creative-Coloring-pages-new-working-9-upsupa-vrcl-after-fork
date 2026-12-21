@@ -28,7 +28,7 @@ async function paidPayload(order) {
     status: 'paid',
     orderNumber: order.orderNumber,
     total: Number(order.total),
-    items: order.items.map((i) => ({ title: i.title, isBundle: !!i.bundleId, quantity: i.quantity })),
+    items: order.items.map((i) => ({ title: i.title, isBundle: !!i.bundleId, quantity: i.quantity, id: i.productId || i.bundleId || null })),
     downloads: await getOrderDownloads(order.id),
   };
 }

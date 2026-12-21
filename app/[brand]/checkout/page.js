@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { pixelTrack, cartParams } from '@/lib/metaPixel';
 import { useRouter } from 'next/navigation';
 import ThumbImage from '@/components/ThumbImage';
 import { Button } from '@/components/ui/button';
@@ -74,6 +75,14 @@ export default function CheckoutPage() {
   const subtotal = cartItems.reduce((sum, item) => sum + (parseFloat(item.price) || 0) * item.quantity, 0);
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
   const total = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
+
+  // Meta Pixel: the customer reached checkout with something to pay for (sent once per visit to this page)
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (loading || checkoutTracked.current || cartItems.length === 0 || subtotal <= 0) return;
+    checkoutTracked.current = true;
+    pixelTrack('InitiateCheckout', cartParams(cartItems));
+  }, [loading, cartItems, subtotal]);
 
   // Same signed-link download the product page uses; the order itself already counted the download
   const downloadPurchased = async (d, keepBusy = false) => {

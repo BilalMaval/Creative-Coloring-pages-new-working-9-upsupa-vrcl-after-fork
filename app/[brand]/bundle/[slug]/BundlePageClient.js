@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
+import { pixelTrack, contentParams } from '@/lib/metaPixel';
 import ThumbImage from '@/components/ThumbImage';
 import BundleButton from '@/components/BundleButton';
 import BundleCard, { BundleCover } from '@/components/BundleCard';
@@ -8,6 +10,11 @@ import { unitPrice } from '@/lib/bundlePricing';
 
 export default function BundlePageClient({ bundle, others }) {
   const gradient = 'from-pink-500 to-purple-500';
+
+  // Meta Pixel: a bundle page is product content too
+  useEffect(() => {
+    if (bundle?.id) pixelTrack('ViewContent', contentParams(bundle));
+  }, [bundle?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="bg-gradient-to-b from-blue-50 via-purple-50 to-pink-50 min-h-screen">
