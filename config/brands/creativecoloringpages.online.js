@@ -40,7 +40,7 @@ const brand = {
   socialLinks: {
     facebook: 'https://www.facebook.com/creativecoloringpages',
     instagram: 'https://www.instagram.com/crea.tivecoloringpages/',
-    tiktok: 'https://tiktok.com/@creativecoloringpages',
+    tiktok: '', // https://tiktok.com/@creativecoloringpages does not exist (checked 2026-12-22); add the real account URL here and it shows everywhere
     pinterest: 'https://www.pinterest.com/creativecoloring_pages/',
     twitter: '',
     youtube: ''

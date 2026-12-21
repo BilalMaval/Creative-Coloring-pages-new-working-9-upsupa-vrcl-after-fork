@@ -8,6 +8,7 @@ import Footer from '@/components/Footer';
 import NavigationProgress from '@/components/NavigationProgress';
 import OfferPopup from '@/components/OfferPopup';
 import MetaPixel from '@/components/MetaPixel';
+import TrustBadges from '@/components/TrustBadges';
 
 // Middleware rewrites each domain to /<brandKey>/..., so every brand gets its own cached pages.
 // Unknown brand keys 404 in the layout below (dynamicParams must stay on for nested routes).
@@ -105,6 +106,7 @@ gtag('config', '${brand.analytics.gaId}');`}
         <main className="flex-1 flex flex-col min-h-[calc(100vh-80px)]">
           {children}
         </main>
+        <TrustBadges />
         <Footer />
         <OfferPopup />
       </BrandProvider>

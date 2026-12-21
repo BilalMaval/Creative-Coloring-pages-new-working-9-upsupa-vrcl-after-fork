@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { pixelTrack, cartParams } from '@/lib/metaPixel';
+import TrustBadges from '@/components/TrustBadges';
 import { useRouter } from 'next/navigation';
 import ThumbImage from '@/components/ThumbImage';
 import { Button } from '@/components/ui/button';
@@ -335,6 +336,8 @@ export default function CheckoutPage() {
                   <Lock className="h-3 w-3" />
                   <span>Secure checkout</span>
                 </div>
+
+                <TrustBadges variant="compact" only={['ssl', 'pay', 'instant', 'family']} />
               </form>
             </CardContent>
           </Card>

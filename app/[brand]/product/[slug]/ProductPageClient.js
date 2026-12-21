@@ -11,6 +11,7 @@ import ReviewSection from '@/components/ReviewSection';
 import PhotoGallery from '@/components/PhotoGallery';
 import BookParameters from '@/components/BookParameters';
 import FormattedDescription from '@/components/FormattedDescription';
+import TrustBadges from '@/components/TrustBadges';
 import { pixelTrack, contentParams } from '@/lib/metaPixel';
 
 export default function ProductPageClient({ product, relatedProducts, bundles = [], gradient }) {
@@ -181,6 +182,8 @@ export default function ProductPageClient({ product, relatedProducts, bundles = 
                   gradient={gradient}
                   onReviewSubmitted={(review) => setPendingReviews(prev => [review, ...prev])}
                 />
+
+                <TrustBadges variant="compact" only={product.isFree ? ['ssl', 'family', 'noads', 'instant'] : ['ssl', 'pay', 'family', 'instant']} />
 
                 <div className="flex gap-2">
                   <Button variant="outline" size="lg" className="flex-1 font-bold">
