@@ -1,6 +1,7 @@
 import { ShieldCheck, Lock, Smile, MegaphoneOff, Zap, Printer } from 'lucide-react';
 
-// Trust badges. Every claim here is something the site really does (do not add one that is not true):
+// Trust badges drawn as real seals: a scalloped medallion (gradient, stamp ring, shine) with a folded ribbon banner.
+// Every claim here is something the site really does (do not add one that is not true):
 //  - SSL: the site is served over HTTPS (Vercel + Cloudflare)
 //  - Secure checkout: card details are entered on Stripe's own page and never reach our server
 //  - Family friendly: coloring pages and printables made for kids and families
@@ -8,28 +9,66 @@ import { ShieldCheck, Lock, Smile, MegaphoneOff, Zap, Printer } from 'lucide-rea
 //  - Instant download / Print at home: PDFs unlock right after checkout (or right away for free pages), US Letter and A4
 // Plain server component (no JavaScript sent to the browser).
 const BADGES = [
-  { key: 'ssl', Icon: ShieldCheck, title: 'SSL Secure', text: 'Encrypted, protected connection', grad: 'from-emerald-400 to-green-600', ring: 'border-green-400' },
-  { key: 'pay', Icon: Lock, title: 'Secure Checkout', text: 'Payments by Stripe, cards never stored here', grad: 'from-blue-400 to-indigo-600', ring: 'border-blue-400' },
-  { key: 'family', Icon: Smile, title: 'Family Friendly', text: 'Safe, kid-approved fun for all ages', grad: 'from-pink-400 to-rose-600', ring: 'border-pink-400' },
-  { key: 'noads', Icon: MegaphoneOff, title: 'No Ads', text: 'No ads, no banner pop-ups, no distractions', grad: 'from-purple-400 to-fuchsia-600', ring: 'border-purple-400' },
-  { key: 'instant', Icon: Zap, title: 'Instant Download', text: 'Your PDF is ready in seconds', grad: 'from-yellow-400 to-orange-500', ring: 'border-yellow-400' },
-  { key: 'print', Icon: Printer, title: 'Print at Home', text: 'Letter and A4, print as often as you like', grad: 'from-cyan-400 to-sky-600', ring: 'border-cyan-400' },
+  { key: 'ssl', Icon: ShieldCheck, title: 'SSL Secure', text: 'Encrypted, protected connection', from: '#34d399', to: '#047857', ribbon: '#065f46' },
+  { key: 'pay', Icon: Lock, title: 'Secure Checkout', text: 'Payments by Stripe, cards never stored here', from: '#60a5fa', to: '#1d4ed8', ribbon: '#1e3a8a' },
+  { key: 'family', Icon: Smile, title: 'Family Friendly', text: 'Safe, kid-approved fun for all ages', from: '#f472b6', to: '#be185d', ribbon: '#9d174d' },
+  { key: 'noads', Icon: MegaphoneOff, title: 'No Ads', text: 'No ads, no banner pop-ups, no distractions', from: '#c084fc', to: '#7e22ce', ribbon: '#581c87' },
+  { key: 'instant', Icon: Zap, title: 'Instant Download', text: 'Your PDF is ready in seconds', from: '#fbbf24', to: '#d97706', ribbon: '#92400e' },
+  { key: 'print', Icon: Printer, title: 'Print at Home', text: 'Letter and A4, print as often as you like', from: '#22d3ee', to: '#0e7490', ribbon: '#155e75' },
 ];
 
-// variant "strip": big badges row shown above the footer on every page.
-// variant "compact": small pills for next to a buy button (only the keys you pass in `only`).
+// Scalloped (rosette) outline: 20 bumps around a circle, computed once
+const SCALLOPS = 20;
+const SEAL_PATH = (() => {
+  const pts = [];
+  const steps = SCALLOPS * 8;
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * Math.PI * 2 - Math.PI / 2;
+    const r = 47 + 3 * Math.cos(i / 8 * Math.PI * 2);
+    pts.push(`${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`);
+  }
+  return `M${pts.join('L')}Z`;
+})();
+
+function Seal({ badge, size, id }) {
+  const { Icon, from, to } = badge;
+  return (
+    <span className="relative inline-block drop-shadow-md" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor={from} />
+            <stop offset="1" stopColor={to} />
+          </linearGradient>
+          <radialGradient id={`${id}-s`} cx="0.3" cy="0.22" r="0.6">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <path d={SEAL_PATH} fill={`url(#${id}-g)`} stroke="#fff" strokeWidth="2" />
+        <circle cx="50" cy="50" r="37" fill="none" stroke="#fff" strokeWidth="2.2" opacity="0.95" />
+        <circle cx="50" cy="50" r="32.5" fill="none" stroke="#fff" strokeWidth="1.2" strokeDasharray="2.2 3" opacity="0.8" />
+        <ellipse cx="38" cy="30" rx="22" ry="13" fill={`url(#${id}-s)`} />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center text-white">
+        <Icon style={{ width: size * 0.42, height: size * 0.42 }} strokeWidth={2.4} className="drop-shadow" aria-hidden="true" />
+      </span>
+    </span>
+  );
+}
+
+// variant "strip": seals with ribbon banners, shown above the footer on every page.
+// variant "compact": small seals with a caption, for under a buy button (only the keys passed in `only`).
 export default function TrustBadges({ variant = 'strip', only, className = '' }) {
   const items = only ? BADGES.filter((b) => only.includes(b.key)) : BADGES;
 
   if (variant === 'compact') {
     return (
-      <ul aria-label="Why shop with us" className={`grid grid-cols-2 gap-2 ${className}`}>
-        {items.map(({ key, Icon, title, grad }) => (
-          <li key={key} className="flex items-center gap-2 rounded-xl border-2 border-gray-100 bg-white px-2.5 py-2 shadow-sm">
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${grad} text-white`}>
-              <Icon className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="text-xs font-extrabold leading-tight text-gray-800">{title}</span>
+      <ul aria-label="Why shop with us" className={`flex flex-wrap items-start justify-center gap-x-3 gap-y-2 pt-1 ${className}`}>
+        {items.map((b) => (
+          <li key={b.key} className="flex w-[4.5rem] flex-col items-center text-center">
+            <Seal badge={b} size={52} id={`tbc-${b.key}`} />
+            <span className="mt-1 text-[11px] font-extrabold leading-tight text-gray-800">{b.title}</span>
           </li>
         ))}
       </ul>
@@ -38,15 +77,22 @@ export default function TrustBadges({ variant = 'strip', only, className = '' })
 
   return (
     <section aria-label="Our promises to you" className={`container mx-auto px-4 pt-12 ${className}`}>
-      <h2 className="mb-5 text-center text-xl font-black text-gray-800 md:text-2xl">Safe, Simple &amp; Made for Families</h2>
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-6">
-        {items.map(({ key, Icon, title, text, grad, ring }) => (
-          <li key={key} className={`flex flex-col items-center rounded-3xl border-4 ${ring} bg-white p-4 text-center shadow-lg transition-transform hover:-translate-y-1`}>
-            <span className={`mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br ${grad} text-white shadow-md`}>
-              <Icon className="h-7 w-7" aria-hidden="true" />
+      <h2 className="mb-6 text-center text-xl font-black text-gray-800 md:text-2xl">Safe, Simple &amp; Made for Families</h2>
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 lg:grid-cols-6">
+        {items.map((b) => (
+          <li key={b.key} className="flex flex-col items-center text-center">
+            <Seal badge={b} size={92} id={`tbs-${b.key}`} />
+            {/* folded ribbon banner overlapping the bottom of the seal */}
+            <span
+              className="relative -mt-3 inline-flex min-h-[2.6rem] max-w-full items-center justify-center px-7 py-1 text-center text-[11px] font-black uppercase leading-tight tracking-wide text-white shadow-md"
+              style={{
+                background: `linear-gradient(180deg, ${b.from}, ${b.ribbon})`,
+                clipPath: 'polygon(0 0, 100% 0, 93% 50%, 100% 100%, 0 100%, 7% 50%)',
+              }}
+            >
+              {b.title}
             </span>
-            <span className="text-sm font-black text-gray-900">{title}</span>
-            <span className="mt-1 text-xs font-medium leading-snug text-gray-600">{text}</span>
+            <span className="mt-2 max-w-[11rem] text-xs font-medium leading-snug text-gray-600">{b.text}</span>
           </li>
         ))}
       </ul>
