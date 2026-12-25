@@ -64,6 +64,8 @@ const nextConfig = {
     }));
     return [
       ...renamedProducts,
+      // Crawlers and browsers always ask for /favicon.ico: send each brand's host to its real icon instead of an error
+      { source: '/favicon.ico', has: [{ type: 'host', value: '(www\\.)?creativecoloringpages\\.online' }], destination: 'https://cdn.creativecoloringpages.online/brand/ccp-icon-64.png', permanent: false },
       // Old /printable/<slug> URLs: answered by the platform with a permanent redirect (no page render, no function call)
       { source: '/printable/:slug', destination: '/product/:slug', permanent: true },
       // Category renamed (typo fix): keep old URLs and their link equity
@@ -77,6 +79,16 @@ const nextConfig = {
       { source: '/category/unicorns', destination: '/category/fantasy-magic', permanent: true },
       { source: '/product/cute-cat-sticker-pack-10-printable-kitten-designs-for-journals', destination: '/product/kawaii-cat-sticker-vault-100-printable-cute-cat-designs', permanent: true },
       { source: '/product/christmas-sticker-pack-20-cute-holiday-animal-santa-stickers', destination: '/product/christmas-sticker-vault-100-printable-holiday-designs-bundle', permanent: true },
+      // More dead links found inside blog posts / product pages (Dec 2026 crawl): send to the closest living page
+      { source: '/blog/printable-gift-tags-for-every-occasion', destination: '/blog/printable-gift-tags-for-every-occasion-15-sets-what-to-write-on-each', permanent: true },
+      { source: '/blog/printable-stickers-guide', destination: '/blog/printable-stickers-for-kids-planners-small-business-how-to-print-them-at-home', permanent: true },
+      { source: '/product/floral-affirmation-sticker-pack-30-positive-quote-stickers', destination: '/category/stickers', permanent: true },
+      { source: '/product/printable-puppy-sticker-pack-10-cute-dog-designs-for-dog-lovers', destination: '/category/stickers', permanent: true },
+      { source: '/product/pastel-2027-calendar-printable-free-color-coded-monthly-pdf', destination: '/product/pastel-2027-calendar-printable-free-yearly-calendar-us-letter-a4', permanent: true },
+      // Old URLs Google still lists as 404 (Search Console, Dec 2026) that have a living equivalent
+      { source: '/product/puppy-with-swim-goggles-coloring-page-', destination: '/product/puppy-with-swim-goggles-coloring-page', permanent: true },
+      { source: '/product/counting-matching9', destination: '/product/counting-matching-games-posters-9-printable-learning-prints', permanent: true },
+      { source: '/blog/best-mandala-coloring-pages', destination: '/category/mandalas', permanent: true },
       // Renamed to remove third-party character names
       { source: '/category/disney-characters', destination: '/category/cartoon-animal-friends', permanent: true },
       { source: '/category/disney-characters/page/:n', destination: '/category/cartoon-animal-friends/page/:n', permanent: true },

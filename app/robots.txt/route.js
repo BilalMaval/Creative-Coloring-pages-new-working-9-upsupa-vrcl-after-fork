@@ -23,6 +23,7 @@ Disallow: /admin
 Disallow: /api
 Disallow: /cart
 Disallow: /checkout
+Disallow: /cdn-cgi/
 
 # Sitemaps
 Sitemap: ${baseUrl}/sitemap.xml`;

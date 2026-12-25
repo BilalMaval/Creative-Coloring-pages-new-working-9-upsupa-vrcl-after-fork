@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getBrandByDomain, getBrandKey } from '@/config/brands';
+import { getBrandByDomain, getBrandKey, getBrandKeys } from '@/config/brands';
 import { verifySession, SESSION_COOKIE } from '@/lib/adminAuth';
 
 export async function middleware(request) {
@@ -18,6 +18,16 @@ export async function middleware(request) {
       }
     }
     return NextResponse.next();
+  }
+
+  // The internal brand prefix (/ccp/..., /colorkiddy/...) must never be a public URL. Google had found hundreds of
+  // /ccp/product/<slug> addresses (reported as 404). Send them permanently to the real page, which also passes their
+  // ranking signals on instead of wasting crawls.
+  const first = pathname.split('/')[1];
+  if (first && getBrandKeys().includes(first.toLowerCase())) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.slice(first.length + 1) || '/';
+    return NextResponse.redirect(url, 308);
   }
 
   // One canonical URL per page: redirect any path with uppercase letters to its lowercase form (all slugs are lowercase)

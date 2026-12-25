@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import SearchBar from '@/components/SearchBar';
 import HeroLogo from '@/components/HeroLogo';
@@ -16,6 +17,8 @@ import { getBrandByKey, getSiteUrl } from '@/config/brands';
 export async function generateMetadata({ params }) {
   const { brand: brandKey } = await params;
   const brand = getBrandByKey(brandKey);
+  // Any other first path segment (/ads.txt, /wp-login.php ...) is not a brand: answer 404, never crash with a 500
+  if (!brand) notFound();
   
   return genMeta({
     brand,
@@ -63,6 +66,8 @@ async function getHomeData() {
 export default async function Home({ params }) {
   const { brand: brandKey } = await params;
   const brand = getBrandByKey(brandKey);
+  // Any other first path segment (/ads.txt, /wp-login.php ...) is not a brand: answer 404, never crash with a 500
+  if (!brand) notFound();
   const { collections, latest, popular } = await getHomeData();
   // Featured bundles (the section simply doesn't appear when there are none or the lookup fails)
   let featuredBundles = [];
