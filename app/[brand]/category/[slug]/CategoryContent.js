@@ -56,6 +56,21 @@ function pageHref(slug, n) {
   return n > 1 ? `/category/${slug}/page/${n}` : `/category/${slug}`;
 }
 
+// Page numbers to show: all of them for up to 9 pages; otherwise first, last and a window around the current page (null = "…")
+function pageNumbers(current, total) {
+  if (total <= 9) return Array.from({ length: total }, (_, i) => i + 1);
+  const keep = new Set([1, 2, total - 1, total, current - 1, current, current + 1]);
+  const out = [];
+  let prev = 0;
+  for (let n = 1; n <= total; n++) {
+    if (!keep.has(n)) continue;
+    if (n - prev > 1) out.push(null);
+    out.push(n);
+    prev = n;
+  }
+  return out;
+}
+
 async function getCategoryData(slug, page = 1) {
   try {
     const category = await getCategoryBySlug(slug);
@@ -295,6 +310,18 @@ export default async function CategoryContent({ brand, slug, page = 1 }) {
                   <span className="font-bold text-gray-700">
                     Page {currentPage} of {totalPages} ({totalCount} items)
                   </span>
+                  {/* Numbered links: every page of the category is one click (and one crawl hop) from every other page */}
+                  <nav aria-label="Pagination" className="flex items-center gap-2 flex-wrap justify-center">
+                    {pageNumbers(currentPage, totalPages).map((n, i) =>
+                      n === null ? (
+                        <span key={`gap-${i}`} className="px-1 text-gray-400" aria-hidden="true">…</span>
+                      ) : n === currentPage ? (
+                        <span key={n} aria-current="page" className="min-w-[2.25rem] text-center px-2 py-1 rounded-full bg-gray-800 text-white font-bold">{n}</span>
+                      ) : (
+                        <Link key={n} href={pageHref(category.slug, n)} className="min-w-[2.25rem] text-center px-2 py-1 rounded-full border-2 border-gray-300 font-bold text-gray-700 hover:bg-gray-100">{n}</Link>
+                      )
+                    )}
+                  </nav>
                   {currentPage < totalPages && (
                     <Link href={pageHref(category.slug, currentPage + 1)}>
                       <Button variant="outline" className="font-bold rounded-full border-2 border-gray-300">
