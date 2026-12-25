@@ -1,3 +1,6 @@
 # Keep line breaks inside the description SQL exactly as written (CRLF would change the text it matches)
 supabase/convert-product-descriptions-final.sql text eol=lf
 supabase/undo-convert-product-descriptions-by-id.sql text eol=lf
+supabase/improve-coloring-page-descriptions.sql text eol=lf
+# The undo file holds old text that includes one Windows line break; store it byte-for-byte so the restore is exact
+supabase/undo-improve-coloring-page-descriptions.sql -text
