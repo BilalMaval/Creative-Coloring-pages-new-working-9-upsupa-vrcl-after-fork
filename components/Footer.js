@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { Heart, Star } from 'lucide-react';
 import { Facebook, Instagram } from 'lucide-react';
 import { useBrand } from '@/components/BrandProvider';
+import CookieSettingsLink from '@/components/CookieSettingsLink';
 
 export default function Footer() {
   const brand = useBrand();
@@ -90,6 +91,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/refund-policy" className="text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors">
+                  ↩️ Refund Policy
+                </Link>
+              </li>
+              <li>
                 <Link href="/contact" className="text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors">
                   ✉️ Contact Us
                 </Link>
@@ -98,6 +104,11 @@ export default function Footer() {
                 <Link href="/my-downloads" className="text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors">
                   ✉️ My Downloads
                 </Link>
+              </li>
+              <li>
+                <CookieSettingsLink className="text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors">
+                  🍪 Cookie settings
+                </CookieSettingsLink>
               </li>
             </ul>
           </div>

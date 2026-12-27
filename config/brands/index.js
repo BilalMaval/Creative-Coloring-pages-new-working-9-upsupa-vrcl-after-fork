@@ -70,6 +70,7 @@ export function toClientBrand(brand) {
     contact: brand.contact,
     socialLinks: brand.socialLinks,
     seo: brand.seo,
+    announcement: brand.announcement || null,
   };
 }
 

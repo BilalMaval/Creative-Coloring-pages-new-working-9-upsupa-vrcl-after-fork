@@ -40,7 +40,10 @@ export async function generateMetadata({ params }) {
       description: metaDesc,
       path: `/product/${slug}`,
       image: product.webpPath || brand.logo,
-      keywords: `${product.title.toLowerCase()}, free coloring page, printable ${product.category?.name?.toLowerCase() || 'coloring page'}, download coloring sheet`,
+      // "free coloring page" is only true for free coloring pages (it used to be added to paid planners as well)
+      keywords: product.isFree
+        ? `${product.title.toLowerCase()}, free coloring page, printable ${product.category?.name?.toLowerCase() || 'coloring page'}, download coloring sheet`
+        : `${product.title.toLowerCase()}, printable ${product.category?.name?.toLowerCase() || 'printable'}, instant digital download`,
       type: 'product'
     });
   } catch (error) {

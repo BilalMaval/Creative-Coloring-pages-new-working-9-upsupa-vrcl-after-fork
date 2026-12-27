@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import ThumbImage from '@/components/ThumbImage';
-import { Download, ArrowLeft, Grid3x3, Star, Heart, Clock } from 'lucide-react';
+import { ArrowLeft, Grid3x3, Star, Heart, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCategoryBySlug, getProductsByCategory, countActiveProducts } from '@/lib/db';
 import { generateMetadata as genMeta, generateBreadcrumbSchema, categoryFaqs, faqSchemaFrom, categoryTitle, descriptionBody, descriptionParagraphs, firstSentence, padDescription } from '@/lib/seo';
@@ -127,7 +127,9 @@ export default async function CategoryContent({ brand, slug, page = 1 }) {
   const fullText = paragraphs.join(' ');
   const hasAbout = fullText.length > 220;
   const isColoring = /coloring/i.test(category.parent?.name || '');
-  const faqs = isColoring && page === 1 ? categoryFaqs({ categoryName: category.name, totalCount }) : null;
+  // Say "all free" only when we can see that every design in the category is free (one page of results and none is paid)
+  const allFree = totalCount <= PAGE_SIZE && products.length > 0 && products.every((p) => p.isFree);
+  const faqs = isColoring && page === 1 ? categoryFaqs({ categoryName: category.name, totalCount, allFree }) : null;
   const faqSchema = faqs ? faqSchemaFrom(faqs) : null;
 
   // Category collection schema
@@ -287,11 +289,8 @@ export default async function CategoryContent({ brand, slug, page = 1 }) {
                           <span className="text-xs text-gray-500">({product.reviewCount})</span>
                         )}
                       </div>
-                      {/* Downloads count */}
-                      <div className="flex items-center justify-center gap-1 text-xs text-gray-600">
-                        <Download className="h-3 w-3" />
-                        <span>{product.downloads || 0}</span>
-                      </div>
+                      {/* No download counter on the cards: the stored numbers are not verified real downloads, and a figure shown
+                          to shoppers must be one the shop can stand behind. Show one here only if it comes from real order data. */}
                     </article>
                   </Link>
                 ))}

@@ -11,63 +11,15 @@ export async function generateMetadata({ params }) {
   return genMeta({
     brand,
     title: 'About Us',
-    description: `Learn about ${brand.name} - our mission to provide free, high-quality printable coloring pages and mandalas for kids and adults. Discover who we are and what we do.`,
+    description: `About ${brand.name}: free printable coloring pages and mandalas, plus premium printables, made by Color Craft Studio LLC.`,
     path: '/about',
     keywords: `about ${brand.name}, coloring pages company, printable coloring sheets, free coloring pages, ${brand.name} mission`
   });
 }
 
-// Used only until the team_members table exists; after that the Team page in the admin dashboard controls this section.
-const FALLBACK_TEAM = [
-                      {
-                        avatar: '🎨',
-                        bg: 'from-purple-400 to-pink-400',
-                        name: 'Sarah M.',
-                        role: 'Creative Director & Co-founder',
-                        bio: "Former art teacher with 10+ years in children's education. Sarah hand-picks every design and makes sure it's perfect for little hands.",
-                        badge: '🖌️ Art & Design',
-                      },
-                      {
-                        avatar: '💻',
-                        bg: 'from-blue-400 to-cyan-400',
-                        name: 'James K.',
-                        role: 'Lead Developer & Co-founder',
-                        bio: 'Full-stack developer passionate about making free resources accessible to every family, anywhere in the world.',
-                        badge: '⚙️ Tech & Platform',
-                      },
-                      {
-                        avatar: '✍️',
-                        bg: 'from-green-400 to-teal-400',
-                        name: 'Priya L.',
-                        role: 'Content & SEO Lead',
-                        bio: 'Writer and parent of two who researches every coloring theme to make sure our guides and descriptions actually help families.',
-                        badge: '📝 Content',
-                      },
-                      {
-                        avatar: '🌈',
-                        bg: 'from-orange-400 to-yellow-400',
-                        name: 'Lily T.',
-                        role: 'Illustrator',
-                        bio: 'Freelance illustrator specialising in bold, child-friendly linework. Lily creates our exclusive original coloring pages.',
-                        badge: '🖊️ Illustration',
-                      },
-                      {
-                        avatar: '📬',
-                        bg: 'from-pink-400 to-rose-400',
-                        name: 'Marco R.',
-                        role: 'Community Manager',
-                        bio: 'Responds to every email, gathers parent feedback, and champions user ideas that make the site better every month.',
-                        badge: '💬 Support',
-                      },
-                      {
-                        avatar: '🔒',
-                        bg: 'from-indigo-400 to-purple-400',
-                        name: 'Chen W.',
-                        role: 'Security & Privacy',
-                        bio: 'Keeps the site safe and family-friendly. No trackers, no ads targeting kids, no data ever sold — Chen makes sure of it.',
-                        badge: '🛡️ Safety',
-                      },
-];
+// Shown only when the team_members table does not exist yet. It is deliberately empty: the Meet the Team section appears only
+// for people entered in Admin -> Team, so the site can never show invented staff.
+const FALLBACK_TEAM = [];
 
 export const revalidate = 86400; // 24h; admin edits refresh the affected pages immediately (lib/revalidate.js)
 
@@ -125,7 +77,7 @@ export default async function AboutPage({ params }) {
                     <span className="text-4xl">👋</span> Welcome to {brand.name}
                   </h2>
                   <p className="text-lg text-gray-700 leading-relaxed">
-                    We are passionate about bringing joy, creativity, and relaxation to people of all ages through the art of coloring. Our mission is simple: to provide a comprehensive collection of free, high-quality printable coloring pages and mandala designs that anyone can download and enjoy.
+                    We are passionate about bringing joy, creativity, and relaxation to people of all ages through the art of coloring. Our mission is simple: to provide free, high-quality printable coloring pages and mandala designs that anyone can download and enjoy, alongside premium printables such as planners, calendars and activity books.
                   </p>
                 </div>
 
@@ -146,12 +98,13 @@ export default async function AboutPage({ params }) {
                   </h2>
                   <ul className="space-y-4">
                     {[
-                      { emoji: '✏️', text: 'Thousands of free printable coloring pages' },
+                      { emoji: '✏️', text: 'Hundreds of free printable coloring pages' },
+                      { emoji: '🛍️', text: 'Premium printables: planners, calendars, activity books and bundles' },
                       { emoji: '🌀', text: 'Beautiful mandala designs for relaxation and meditation' },
                       { emoji: '👶', text: 'Designs suitable for all skill levels - from kids to adults' },
-                      { emoji: '🆕', text: 'Regular updates with new content every week' },
+                      { emoji: '🆕', text: 'New printables added regularly' },
                       { emoji: '📄', text: 'High-quality PDFs optimized for printing' },
-                      { emoji: '🆓', text: 'No registration or subscription required' },
+                      { emoji: '🆓', text: 'No registration or subscription needed to download our free pages' },
                     ].map((item, index) => (
                       <li key={index} className="flex items-start gap-4 text-lg text-gray-700">
                         <span className="text-2xl">{item.emoji}</span>
@@ -170,7 +123,7 @@ export default async function AboutPage({ params }) {
                     <div>
                       <h3 className="text-xl font-black text-gray-800 mb-2">Accessibility</h3>
                       <p className="text-lg text-gray-700">
-                        We believe everyone should have access to quality coloring resources, which is why all our content is completely free.
+                        We believe everyone should have access to quality coloring resources, which is why hundreds of our coloring pages are free to download and print. Our premium printables are clearly marked with their price.
                       </p>
                     </div>
                     <div>
@@ -226,7 +179,7 @@ export default async function AboutPage({ params }) {
                   </div>
 
                   <p className="text-center text-gray-500 text-sm mt-10">
-                    {"We're a fully remote team spread across 4 countries, united by one goal: making creativity free for every child."}
+                    {`${brand.name} is a brand of Color Craft Studio LLC.`}
                   </p>
                 </div>
                 )}

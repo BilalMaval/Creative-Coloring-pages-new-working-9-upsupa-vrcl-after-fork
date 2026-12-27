@@ -1,5 +1,7 @@
+import Link from 'next/link';
 import { generateMetadata as genMeta } from '@/lib/seo';
 import { getBrandByKey } from '@/config/brands';
+import { REFUND_WINDOW_DAYS, POLICY_UPDATED } from '@/lib/policies';
 
 export async function generateMetadata({ params }) {
   const { brand: brandKey } = await params;
@@ -19,11 +21,7 @@ export const revalidate = 86400; // Cache for 24 hours
 export default async function TermsOfServicePage({ params }) {
   const { brand: brandKey } = await params;
   const brand = getBrandByKey(brandKey);
-  const lastUpdated = new Date().toLocaleDateString('en-US', { 
-    year: 'numeric', 
-    month: 'long', 
-    day: 'numeric' 
-  });
+  const lastUpdated = POLICY_UPDATED;
 
   return (
     <div className="bg-gradient-to-b from-blue-50 via-purple-50 to-pink-50 flex-1">
@@ -100,23 +98,25 @@ export default async function TermsOfServicePage({ params }) {
                   <li>All prices are displayed in USD unless otherwise stated</li>
                   <li>Payment is processed securely through our payment partners</li>
                   <li>Digital products are delivered immediately upon successful payment</li>
-                  <li>Due to the digital nature of our products, all sales are final</li>
+                  <li>Refunds are handled under our <Link href="/refund-policy" className="text-blue-600 hover:underline font-bold">Refund Policy</Link> (section 6 below)</li>
                 </ul>
               </section>
 
               <section>
                 <h2 className="text-2xl font-bold mb-4 text-blue-700">6. Refund Policy</h2>
                 <p className="text-gray-700 mb-4">
-                  Due to the digital nature of our products, we generally do not offer refunds. However, we may 
-                  consider refund requests in the following circumstances:
+                  A digital file cannot be returned once it has been delivered, so we do not refund a purchase only because you
+                  changed your mind. We will refund your purchase in full if you contact us within {REFUND_WINDOW_DAYS} days of buying and:
                 </p>
                 <ul className="list-disc pl-6 text-gray-700 mb-4">
-                  <li>Technical issues preventing access to purchased content</li>
-                  <li>Duplicate purchases made in error</li>
-                  <li>Product significantly different from its description</li>
+                  <li>The files are faulty (you cannot download, open or print them) and we are unable to fix the problem</li>
+                  <li>The product is significantly different from its description</li>
+                  <li>You bought the same product twice by mistake</li>
                 </ul>
                 <p className="text-gray-700 mb-4">
-                  Refund requests must be made within 7 days of purchase by contacting us through our contact form.
+                  Contact us through our contact form with your order email and the product name. The full details, including how refunds are
+                  paid, are on our <Link href="/refund-policy" className="text-blue-600 hover:underline font-bold">Refund Policy</Link> page, which is the
+                  same policy shown on every product page. Nothing in these Terms limits the consumer rights you have by law.
                 </p>
               </section>
 

@@ -43,6 +43,9 @@ export default async function ContactPage({ params }) {
               <p className="text-gray-600">
                 📧 <strong className="text-purple-600">{brand.contact.email}</strong>
               </p>
+              <p className="text-sm text-gray-600">
+                Email is the fastest way to reach us. We aim to reply within 1 business day. Questions about an order or a refund? Include the email you bought with.
+              </p>
               {brand.contact.phone && (
                 <p className="text-gray-600">
                   📞 <strong className="text-purple-600">{brand.contact.phone}</strong>

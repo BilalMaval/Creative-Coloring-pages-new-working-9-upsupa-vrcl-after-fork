@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { pixelTrack, cartParams } from '@/lib/metaPixel';
 import TrustBadges from '@/components/TrustBadges';
+import PurchaseNotes from '@/components/PurchaseNotes';
 import { useRouter } from 'next/navigation';
 import ThumbImage from '@/components/ThumbImage';
 import { Button } from '@/components/ui/button';
@@ -337,7 +338,8 @@ export default function CheckoutPage() {
                   <span>Secure checkout</span>
                 </div>
 
-                <TrustBadges variant="compact" only={['ssl', 'pay', 'instant', 'family']} />
+                <TrustBadges variant="compact" only={['ssl', 'pay', 'instant', 'print']} />
+                <PurchaseNotes paid className="mt-3" />
               </form>
             </CardContent>
           </Card>

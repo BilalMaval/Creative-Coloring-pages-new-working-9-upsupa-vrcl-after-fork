@@ -4,6 +4,7 @@ import { Clock, ArrowLeft, ArrowRight, Calendar, Tag, Layers } from 'lucide-reac
 import { getAllPublishedPosts, getPostBySlug, formatDate } from '@/lib/blog-db';
 import { getBrandByKey, getSiteUrl } from '@/config/brands';
 import { cleanDescription } from '@/lib/seo';
+import { cleanPostHtml } from '@/lib/blogHtml';
 
 export const revalidate = 86400; // 24h; admin edits refresh the affected pages immediately (lib/revalidate.js)
 
@@ -263,7 +264,7 @@ export default async function BlogPostPage({ params }) {
   // so lift the embedded FAQ questions into a single FAQPage below, drop the duplicate Article (BlogPosting above covers it),
   // and demote the embedded <h1> to <h2>.
   const embeddedFaqs = [];
-  const articleHtml = (post.htmlContent || '')
+  const articleHtml = cleanPostHtml((post.htmlContent || '')
     .replace(/<script\s+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi, (_, json) => {
       try {
         const data = JSON.parse(json);
@@ -272,7 +273,7 @@ export default async function BlogPostPage({ params }) {
       return '';
     })
     .replace(/<h1(\s|>)/gi, '<h2$1')
-    .replace(/<\/h1>/gi, '</h2>');
+    .replace(/<\/h1>/gi, '</h2>'));
 
   const faqEntities = [
     ...(post.faqs || []).map((faq) => ({

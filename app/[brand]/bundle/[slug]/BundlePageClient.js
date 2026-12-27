@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { pixelTrack, contentParams } from '@/lib/metaPixel';
 import ThumbImage from '@/components/ThumbImage';
 import BundleButton from '@/components/BundleButton';
+import PurchaseNotes from '@/components/PurchaseNotes';
 import BundleCard, { BundleCover } from '@/components/BundleCard';
 import { unitPrice } from '@/lib/bundlePricing';
 
@@ -64,6 +65,7 @@ export default function BundlePageClient({ bundle, others }) {
               </div>
 
               <BundleButton bundle={bundle} gradient={gradient} />
+              <PurchaseNotes paid className="mt-3" />
 
               {bundle.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-6">

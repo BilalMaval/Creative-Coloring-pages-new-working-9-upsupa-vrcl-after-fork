@@ -46,6 +46,15 @@ const brand = {
     youtube: ''
   },
   
+  // Thin promo bar above the header. Remove this block (or let "until" pass) and it disappears.
+  // "until" is the end of January 31, 2027 in US Eastern time (midnight = 05:00 UTC on February 1).
+  announcement: {
+    text: 'New Year bundles for families, from $29.',
+    href: '/bundles',
+    label: 'See the bundles',
+    until: '2027-02-01T05:00:00Z',
+  },
+
   // Analytics (hardcoded - these are public anyway)
   analytics: {
     gtmId: 'GTM-KGTWF7HK',

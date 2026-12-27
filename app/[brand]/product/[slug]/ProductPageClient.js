@@ -12,6 +12,7 @@ import PhotoGallery from '@/components/PhotoGallery';
 import BookParameters from '@/components/BookParameters';
 import FormattedDescription from '@/components/FormattedDescription';
 import TrustBadges from '@/components/TrustBadges';
+import PurchaseNotes from '@/components/PurchaseNotes';
 import { pixelTrack, contentParams } from '@/lib/metaPixel';
 
 export default function ProductPageClient({ product, relatedProducts, bundles = [], gradient }) {
@@ -53,6 +54,8 @@ export default function ProductPageClient({ product, relatedProducts, bundles = 
   const parentSlug = product.category?.parent?.slug;
   const showGallery = parentSlug === 'bookshop' || parentSlug === 'printables';
   const showBookParams = parentSlug === 'bookshop';
+  // Planners, calendars and other adult printables should not carry the kids' "family friendly" badge
+  const isColoringProduct = parentSlug === 'coloring-pages' || /colou?ring/i.test(product.title || '');
   
   // For gallery - combine main image with gallery images
   const hasGalleryImages = product.gallery && product.gallery.length > 0;
@@ -183,7 +186,15 @@ export default function ProductPageClient({ product, relatedProducts, bundles = 
                   onReviewSubmitted={(review) => setPendingReviews(prev => [review, ...prev])}
                 />
 
-                <TrustBadges variant="compact" only={product.isFree ? ['ssl', 'family', 'noads', 'instant'] : ['ssl', 'pay', 'family', 'instant']} />
+                <TrustBadges
+                  variant="compact"
+                  only={
+                    product.isFree
+                      ? ['ssl', 'family', 'noads', 'instant']
+                      : isColoringProduct ? ['ssl', 'pay', 'family', 'instant'] : ['ssl', 'pay', 'instant', 'print']
+                  }
+                />
+                <PurchaseNotes paid={!product.isFree} />
 
                 <div className="flex gap-2">
                   <Button variant="outline" size="lg" className="flex-1 font-bold">
@@ -232,7 +243,7 @@ export default function ProductPageClient({ product, relatedProducts, bundles = 
                   </li>
                   <li className="flex items-center gap-3">
                     <span className="bg-green-100 text-green-600 rounded-full p-2">✓</span>
-                    <span className="font-bold text-gray-700">Print unlimited times</span>
+                    <span className="font-bold text-gray-700">Print as often as you like</span>
                   </li>
                   <li className="flex items-center gap-3">
                     <span className="bg-green-100 text-green-600 rounded-full p-2">✓</span>

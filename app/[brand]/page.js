@@ -9,7 +9,7 @@ import { Sparkles, Star, Heart, Download, Palette, Smile } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import BundleCard from '@/components/BundleCard';
 import { getActiveBundles } from '@/lib/bundles';
-import { getAllActiveCategories, getSettingByKey, getHomeProducts } from '@/lib/db';
+import { getAllActiveCategories, getSettingByKey, getHomeProducts, getNonEmptyCategoryIds } from '@/lib/db';
 import { generateMetadata as genMeta, generateWebsiteSchema, generateOrganizationSchema, descriptionParagraphs, firstSentence } from '@/lib/seo';
 import { getBrandByKey, getSiteUrl } from '@/config/brands';
 
@@ -36,10 +36,11 @@ export const revalidate = 86400; // 24h; admin edits refresh the affected pages 
 async function getHomeData() {
   try {
     // Run settings + categories in PARALLEL (was sequential — 2 round trips one after another)
-    const [limitSetting, allCategories, homeProducts] = await Promise.all([
+    const [limitSetting, allCategories, homeProducts, nonEmpty] = await Promise.all([
       getSettingByKey('homepage_category_limit'),
       getAllActiveCategories(),
       getHomeProducts(12),
+      getNonEmptyCategoryIds(),
     ]);
 
     let categoryLimit = 12;
@@ -51,12 +52,15 @@ async function getHomeData() {
       .map(collection => ({
         ...collection,
         categories: allCategories
-          .filter(c => c.parentId === collection.id && c.showOnHomepage)
+          .filter(c => c.parentId === collection.id && c.showOnHomepage && nonEmpty.has(c.id))
           .sort((a, b) => a.homepageOrder - b.homepageOrder)
           .slice(0, categoryLimit)
       }));
 
-    return { collections, categoryLimit, latest: homeProducts.latest, popular: homeProducts.popular };
+    // Only categories that really hold products are counted and shown (empty ones used to inflate the number)
+    const categoryCount = allCategories.filter(c => c.parentId !== null && nonEmpty.has(c.id)).length;
+
+    return { collections, categoryLimit, categoryCount, latest: homeProducts.latest, popular: homeProducts.popular };
   } catch (error) {
     console.error('Error fetching home data:', error);
     throw error;
@@ -68,7 +72,7 @@ export default async function Home({ params }) {
   const brand = getBrandByKey(brandKey);
   // Any other first path segment (/ads.txt, /wp-login.php ...) is not a brand: answer 404, never crash with a 500
   if (!brand) notFound();
-  const { collections, latest, popular } = await getHomeData();
+  const { collections, categoryCount, latest, popular } = await getHomeData();
   // Featured bundles (the section simply doesn't appear when there are none or the lookup fails)
   let featuredBundles = [];
   try { featuredBundles = await getActiveBundles({ featuredOnly: true, limit: 4 }); } catch (e) { console.error('Featured bundles error:', e); }
@@ -114,12 +118,13 @@ export default async function Home({ params }) {
           <div className="flex flex-col items-center gap-6 mb-8">
             <HeroLogo />
             <div className="space-y-3">
-              <h1 className="text-4xl md:text-6xl font-black text-gray-800">
-                {brand.name}
+              <h1 className="text-3xl md:text-5xl font-black text-gray-800 leading-tight max-w-4xl mx-auto">
+                <span className="block text-lg md:text-2xl font-bold text-purple-600 mb-2">{brand.name}</span>
+                Free Printable Coloring Pages and Premium Printables for Kids and Families
               </h1>
               <div className="inline-block bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 text-white font-bold text-xl md:text-3xl py-3 px-8 rounded-full shadow-xl transform hover:scale-105 transition-transform">
                 <Palette className="inline-block mr-2 h-8 w-8" />
-                100% FREE Coloring Pages!
+                Hundreds of free pages, plus premium printables!
               </div>
             </div>
           </div>
@@ -139,11 +144,11 @@ export default async function Home({ params }) {
           <div className="flex flex-wrap justify-center gap-4 pt-6">
             <div className="bg-white border-4 border-blue-400 text-blue-600 font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
               <Star className="inline-block mr-2 h-5 w-5" />
-              {collections.length * 12}+ Collections
+              {categoryCount} Categories
             </div>
             <div className="bg-white border-4 border-pink-400 text-pink-600 font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
               <Palette className="inline-block mr-2 h-5 w-5" />
-              New Pages Daily
+              New Pages Added Regularly
             </div>
             <div className="bg-white border-4 border-green-400 text-green-600 font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition-shadow">
               <Download className="inline-block mr-2 h-5 w-5" />
@@ -176,7 +181,7 @@ export default async function Home({ params }) {
             {/* Free Forever */}
             <div className="flex items-center gap-2 bg-pink-50 border-2 border-pink-300 text-pink-700 font-bold text-sm py-2 px-4 rounded-full shadow-sm">
               <span className="text-lg">🎁</span>
-              Always Free
+              Free Downloads
             </div>
           </div>
         </div>
@@ -464,14 +469,14 @@ export default async function Home({ params }) {
               <div className="text-6xl mb-4">🎨</div>
               <h3 className="font-black text-2xl mb-3 text-white">Super Fun!</h3>
               <p className="text-white font-bold">
-                Thousands of cool coloring pages that kids love!
+                Hundreds of cool coloring pages that kids love!
               </p>
             </div>
             <div className="text-center bg-gradient-to-br from-pink-500 to-orange-500 rounded-3xl p-8 shadow-xl transform hover:scale-105 transition-transform">
               <div className="text-6xl mb-4">✨</div>
-              <h3 className="font-black text-2xl mb-3 text-white">Always Free!</h3>
+              <h3 className="font-black text-2xl mb-3 text-white">Free to Start!</h3>
               <p className="text-white font-bold">
-                Download and print as many times as you want - FREE!
+                Download and print our free pages as many times as you want.
               </p>
             </div>
             <div className="text-center bg-gradient-to-br from-green-500 to-blue-500 rounded-3xl p-8 shadow-xl transform hover:scale-105 transition-transform">
@@ -493,7 +498,7 @@ export default async function Home({ params }) {
               📬 Never Miss New Coloring Pages!
             </h2>
             <p className="text-white font-bold text-lg md:text-xl max-w-2xl mx-auto">
-              Join thousands of families getting FREE coloring pages & creative activities delivered to their inbox!
+              Get free coloring pages & creative activities, plus news of new printables, delivered to your inbox!
             </p>
             <div className="pt-4">
               <SubscribeButton />

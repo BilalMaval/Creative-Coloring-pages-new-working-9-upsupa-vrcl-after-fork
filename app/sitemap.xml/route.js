@@ -61,6 +61,7 @@ export async function GET() {
       { url: '/about',         changefreq: 'monthly', priority: '0.6' },
       { url: '/privacy-policy',changefreq: 'monthly', priority: '0.3' },
       { url: '/terms-of-service', changefreq: 'monthly', priority: '0.3' },
+      { url: '/refund-policy', changefreq: 'monthly', priority: '0.3' },
       { url: '/contact',       changefreq: 'monthly', priority: '0.5' },
     ];
 
