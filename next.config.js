@@ -1,5 +1,7 @@
 // old product slug -> new slug (products renamed to remove third-party character names); each becomes a permanent redirect
 const productRenames = require('./config/product-renames.json');
+// products taken off the shop on purpose (slug -> where visitors and search engines are sent instead); see supabase/audit-1-*.sql
+const removedProducts = require('./config/removed-products.json');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -62,8 +64,14 @@ const nextConfig = {
       destination: `/product/${to}`,
       permanent: true,
     }));
+    const removed = Object.entries(removedProducts).map(([slug, to]) => ({
+      source: `/product/${slug}`,
+      destination: to,
+      permanent: true,
+    }));
     return [
       ...renamedProducts,
+      ...removed,
       // Crawlers and browsers always ask for /favicon.ico: send each brand's host to its real icon instead of an error
       { source: '/favicon.ico', has: [{ type: 'host', value: '(www\\.)?creativecoloringpages\\.online' }], destination: 'https://cdn.creativecoloringpages.online/brand/ccp-icon-64.png', permanent: false },
       // Old /printable/<slug> URLs: answered by the platform with a permanent redirect (no page render, no function call)
@@ -92,8 +100,11 @@ const nextConfig = {
       // Renamed to remove third-party character names
       { source: '/category/disney-characters', destination: '/category/cartoon-animal-friends', permanent: true },
       { source: '/category/disney-characters/page/:n', destination: '/category/cartoon-animal-friends/page/:n', permanent: true },
-      { source: '/category/spider-man', destination: '/category/spider-hero', permanent: true },
-      { source: '/category/spider-man/page/:n', destination: '/category/spider-hero/page/:n', permanent: true },
+      // The Spider Hero category was unpublished (it echoed a protected character); every old address goes to a living category
+      { source: '/category/spider-man', destination: '/category/fantasy-magic', permanent: true },
+      { source: '/category/spider-man/page/:n', destination: '/category/fantasy-magic', permanent: true },
+      { source: '/category/spider-hero', destination: '/category/fantasy-magic', permanent: true },
+      { source: '/category/spider-hero/page/:n', destination: '/category/fantasy-magic', permanent: true },
     ];
   },
   async headers() {

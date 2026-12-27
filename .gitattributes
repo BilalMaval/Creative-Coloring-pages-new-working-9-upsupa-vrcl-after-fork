@@ -4,3 +4,5 @@ supabase/undo-convert-product-descriptions-by-id.sql text eol=lf
 supabase/improve-coloring-page-descriptions.sql text eol=lf
 # The undo file holds old text that includes one Windows line break; store it byte-for-byte so the restore is exact
 supabase/undo-improve-coloring-page-descriptions.sql -text
+# Audit SQL files hold exact text (some of it with Windows line breaks): store them byte-for-byte
+supabase/audit-*.sql -text
