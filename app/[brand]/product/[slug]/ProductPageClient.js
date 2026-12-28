@@ -188,15 +188,13 @@ export default function ProductPageClient({ product, relatedProducts, bundles = 
 
                 <TrustBadges
                   variant="compact"
-                  only={
-                    product.isFree
+                  only={[
+                    ...(product.isFree
                       ? ['ssl', 'family', 'noads', 'instant']
-                      : [
-                          ...(isColoringProduct ? ['ssl', 'pay', 'family', 'instant'] : ['ssl', 'pay', 'instant', 'print']),
-                          // payment badges only where something is bought
-                          'applepay', 'googlepay', 'stripe',
-                        ]
-                  }
+                      : isColoringProduct ? ['ssl', 'pay', 'family', 'instant'] : ['ssl', 'pay', 'instant', 'print']),
+                    // payment badges: same row as the others, on every product page
+                    'applepay', 'googlepay', 'stripe',
+                  ]}
                 />
                 <PurchaseNotes paid={!product.isFree} />
 

@@ -10,7 +10,7 @@ import { ShieldCheck, Lock, Smile, MegaphoneOff, Zap, Printer, Smartphone, Walle
 //  - Apple Pay / Google Pay / Stripe (group "payment"): checkout is Stripe's own page, which offers Apple Pay and Google Pay
 //    for card payments on the devices that support them (the site does not limit payment methods, so Stripe's settings decide:
 //    if you ever switch a wallet off in the Stripe dashboard, remove its badge here). Drawn with the brand names, not the
-//    companies' logos. Only shown on paid products (a "pay with" row on a free download would mislead).
+//    companies' logos. Shown in the same row as the other badges on every product page.
 // Plain server component (no JavaScript sent to the browser).
 const BADGES = [
   { key: 'ssl', Icon: ShieldCheck, title: 'SSL Secure', text: 'Encrypted, protected connection', from: '#34d399', to: '#047857', ribbon: '#065f46' },
@@ -71,28 +71,16 @@ export default function TrustBadges({ variant = 'strip', only, className = '' })
   const items = only ? BADGES.filter((b) => only.includes(b.key)) : BADGES.filter((b) => b.group !== 'payment');
 
   if (variant === 'compact') {
-    const main = items.filter((b) => b.group !== 'payment');
-    const payment = items.filter((b) => b.group === 'payment');
-    const row = (list, label) => (
-      <ul aria-label={label} className="flex flex-wrap items-start justify-center gap-x-1.5 gap-y-2 sm:gap-x-3">
-        {list.map((b) => (
-          <li key={b.key} className="flex w-16 flex-col items-center text-center sm:w-[4.5rem]">
+    // One row. On a phone it wraps (4 + 3); from the "sm" width up all seals share the row equally.
+    return (
+      <ul aria-label="Why shop with us" className={`flex flex-wrap items-start justify-center gap-x-1.5 gap-y-2 pt-1 sm:flex-nowrap sm:gap-x-1 ${className}`}>
+        {items.map((b) => (
+          <li key={b.key} className="flex w-16 flex-col items-center text-center sm:w-auto sm:min-w-0 sm:flex-1">
             <Seal badge={b} size={52} id={`tbc-${b.key}`} />
             <span className="mt-1 text-[11px] font-extrabold leading-tight text-gray-800">{b.title}</span>{' '}
           </li>
         ))}
       </ul>
-    );
-    return (
-      <div className={`pt-1 ${className}`}>
-        {main.length > 0 && row(main, 'Why shop with us')}
-        {payment.length > 0 && (
-          <div className={main.length > 0 ? 'mt-4' : ''}>
-            <p className="mb-2 text-center text-[11px] font-black uppercase tracking-wide text-gray-500">Secure payment options</p>
-            {row(payment, 'Payment options')}
-          </div>
-        )}
-      </div>
     );
   }
 
