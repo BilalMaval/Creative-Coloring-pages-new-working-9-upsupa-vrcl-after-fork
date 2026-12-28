@@ -191,7 +191,11 @@ export default function ProductPageClient({ product, relatedProducts, bundles = 
                   only={
                     product.isFree
                       ? ['ssl', 'family', 'noads', 'instant']
-                      : isColoringProduct ? ['ssl', 'pay', 'family', 'instant'] : ['ssl', 'pay', 'instant', 'print']
+                      : [
+                          ...(isColoringProduct ? ['ssl', 'pay', 'family', 'instant'] : ['ssl', 'pay', 'instant', 'print']),
+                          // payment badges only where something is bought
+                          'applepay', 'googlepay', 'stripe',
+                        ]
                   }
                 />
                 <PurchaseNotes paid={!product.isFree} />

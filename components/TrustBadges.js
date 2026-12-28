@@ -1,4 +1,4 @@
-import { ShieldCheck, Lock, Smile, MegaphoneOff, Zap, Printer } from 'lucide-react';
+import { ShieldCheck, Lock, Smile, MegaphoneOff, Zap, Printer, Smartphone, Wallet, CreditCard } from 'lucide-react';
 
 // Trust badges drawn as real seals: a scalloped medallion (gradient, stamp ring, shine) with a folded ribbon banner.
 // Every claim here is something the site really does (do not add one that is not true):
@@ -7,6 +7,10 @@ import { ShieldCheck, Lock, Smile, MegaphoneOff, Zap, Printer } from 'lucide-rea
 //  - Family friendly: coloring pages and printables made for kids and families (say "made with families in mind", never "kid-approved")
 //  - No ads: no ad network or third-party banner/pop-up ads on the site
 //  - Instant download / Print at home: PDFs unlock right after checkout (or right away for free pages), US Letter and A4
+//  - Apple Pay / Google Pay / Stripe (group "payment"): checkout is Stripe's own page, which offers Apple Pay and Google Pay
+//    for card payments on the devices that support them (the site does not limit payment methods, so Stripe's settings decide:
+//    if you ever switch a wallet off in the Stripe dashboard, remove its badge here). Drawn with the brand names, not the
+//    companies' logos. Only shown on paid products (a "pay with" row on a free download would mislead).
 // Plain server component (no JavaScript sent to the browser).
 const BADGES = [
   { key: 'ssl', Icon: ShieldCheck, title: 'SSL Secure', text: 'Encrypted, protected connection', from: '#34d399', to: '#047857', ribbon: '#065f46' },
@@ -15,6 +19,9 @@ const BADGES = [
   { key: 'noads', Icon: MegaphoneOff, title: 'No Ads', text: 'No ads, no banner pop-ups, no distractions', from: '#c084fc', to: '#7e22ce', ribbon: '#581c87' },
   { key: 'instant', Icon: Zap, title: 'Instant Download', text: 'Your PDF is ready in seconds', from: '#fbbf24', to: '#d97706', ribbon: '#92400e' },
   { key: 'print', Icon: Printer, title: 'Print at Home', text: 'Letter and A4, print as often as you like', from: '#22d3ee', to: '#0e7490', ribbon: '#155e75' },
+  { key: 'applepay', group: 'payment', Icon: Smartphone, title: 'Apple Pay', text: 'Pay with Apple Pay on supported devices', from: '#9ca3af', to: '#111827', ribbon: '#030712' },
+  { key: 'googlepay', group: 'payment', Icon: Wallet, title: 'Google Pay', text: 'Pay with Google Pay on supported devices', from: '#a3e635', to: '#4d7c0f', ribbon: '#365314' },
+  { key: 'stripe', group: 'payment', Icon: CreditCard, title: 'Powered by Stripe', text: 'Card payments handled by Stripe', from: '#818cf8', to: '#4338ca', ribbon: '#312e81' },
 ];
 
 // Scalloped (rosette) outline: 20 bumps around a circle, computed once
@@ -60,18 +67,32 @@ function Seal({ badge, size, id }) {
 // variant "strip": seals with ribbon banners, shown above the footer on every page.
 // variant "compact": small seals with a caption, for under a buy button (only the keys passed in `only`).
 export default function TrustBadges({ variant = 'strip', only, className = '' }) {
-  const items = only ? BADGES.filter((b) => only.includes(b.key)) : BADGES;
+  // The default (the strip on every page) never includes the payment badges: they appear only where something is bought
+  const items = only ? BADGES.filter((b) => only.includes(b.key)) : BADGES.filter((b) => b.group !== 'payment');
 
   if (variant === 'compact') {
-    return (
-      <ul aria-label="Why shop with us" className={`flex flex-wrap items-start justify-center gap-x-3 gap-y-2 pt-1 ${className}`}>
-        {items.map((b) => (
-          <li key={b.key} className="flex w-[4.5rem] flex-col items-center text-center">
+    const main = items.filter((b) => b.group !== 'payment');
+    const payment = items.filter((b) => b.group === 'payment');
+    const row = (list, label) => (
+      <ul aria-label={label} className="flex flex-wrap items-start justify-center gap-x-1.5 gap-y-2 sm:gap-x-3">
+        {list.map((b) => (
+          <li key={b.key} className="flex w-16 flex-col items-center text-center sm:w-[4.5rem]">
             <Seal badge={b} size={52} id={`tbc-${b.key}`} />
             <span className="mt-1 text-[11px] font-extrabold leading-tight text-gray-800">{b.title}</span>{' '}
           </li>
         ))}
       </ul>
+    );
+    return (
+      <div className={`pt-1 ${className}`}>
+        {main.length > 0 && row(main, 'Why shop with us')}
+        {payment.length > 0 && (
+          <div className={main.length > 0 ? 'mt-4' : ''}>
+            <p className="mb-2 text-center text-[11px] font-black uppercase tracking-wide text-gray-500">Secure payment options</p>
+            {row(payment, 'Payment options')}
+          </div>
+        )}
+      </div>
     );
   }
 
